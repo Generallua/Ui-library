@@ -1,0 +1,185 @@
+--==================================================
+--  ตัวอย่างสคริปต์ Linoria UI (คอมเม้นภาษาไทยทั้งหมด)
+--==================================================
+
+-- โหลดไฟล์จาก GitHub
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+
+-- ตัวแปรที่ Library สร้างไว้ให้
+local Options = Library.Options
+local Toggles = Library.Toggles
+
+-- ตั้งค่าพื้นฐานของ Library
+Library.ForceCheckbox = false -- บังคับให้ Toggle เป็น Checkbox
+Library.ShowToggleFrameInKeybinds = true -- แสดง Toggle ในหน้า Keybind (เหมาะกับมือถือ)
+
+--==================================================
+-- สร้างหน้าต่างหลัก
+--==================================================
+local Window = Library:CreateWindow({
+	Title = "mspaint", -- ชื่อเมนู
+	Footer = "version: example", -- ข้อความด้านล่าง
+	Icon = 95816097006870, -- ไอคอน
+	NotifySide = "Right", -- ตำแหน่งแจ้งเตือน
+	ShowCustomCursor = true, -- ใช้เคอร์เซอร์ของ Library
+})
+
+--==================================================
+-- สร้างแท็บ
+--==================================================
+local Tabs = {
+	Main = Window:AddTab("Main", "user"), -- แท็บหลัก
+	Key = Window:AddKeyTab("Key System"), -- แท็บระบบคีย์
+	["UI Settings"] = Window:AddTab("UI Settings", "settings"), -- แท็บตั้งค่า UI
+}
+
+--==================================================
+-- Groupbox ด้านซ้าย
+--==================================================
+local LeftGroupBox = Tabs.Main:AddLeftGroupbox("Groupbox", "boxes")
+
+-- Toggle
+LeftGroupBox:AddToggle("MyToggle", {
+	Text = "Toggle ตัวอย่าง",
+	Default = true,
+	Tooltip = "เปิด/ปิดฟังก์ชัน",
+	Callback = function(Value)
+		print("MyToggle =", Value)
+	end,
+})
+:AddColorPicker("ColorPicker1", {
+	Default = Color3.new(1,0,0),
+	Title = "เลือกสี",
+	Callback = function(Value)
+		print("สีใหม่ =", Value)
+	end,
+})
+
+-- Checkbox
+LeftGroupBox:AddCheckbox("MyCheckbox", {
+	Text = "Checkbox ตัวอย่าง",
+	Default = true,
+	Callback = function(Value)
+		print("MyCheckbox =", Value)
+	end,
+})
+
+-- ปุ่ม
+local Btn = LeftGroupBox:AddButton({
+	Text = "กดปุ่ม",
+	Func = function()
+		print("กดปุ่มแล้ว")
+	end,
+})
+
+-- ปุ่มย่อย (ต้องกด 2 ครั้ง)
+Btn:AddButton({
+	Text = "ปุ่มย่อย",
+	DoubleClick = true,
+	Func = function()
+		print("กดปุ่มย่อยแล้ว")
+	end,
+})
+
+-- Label + เส้นแบ่ง
+LeftGroupBox:AddLabel("นี่คือข้อความตัวอย่าง")
+LeftGroupBox:AddDivider()
+
+-- Slider
+LeftGroupBox:AddSlider("MySlider", {
+	Text = "Slider ตัวอย่าง",
+	Default = 0,
+	Min = 0,
+	Max = 10,
+	Rounding = 1,
+	Callback = function(Value)
+		print("ค่า Slider =", Value)
+	end,
+})
+
+-- Textbox
+LeftGroupBox:AddInput("MyTextbox", {
+	Default = "พิมพ์ข้อความ...",
+	Text = "กล่องข้อความ",
+	Callback = function(Value)
+		print("ข้อความ =", Value)
+	end,
+})
+
+--==================================================
+-- Groupbox ด้านขวา (Dropdown)
+--==================================================
+local RightGroupBox = Tabs.Main:AddRightGroupbox("Dropdowns")
+
+RightGroupBox:AddDropdown("MyDropdown", {
+	Values = {"ตัวเลือก1","ตัวเลือก2","ตัวเลือก3"},
+	Default = 1,
+	Text = "เลือกตัวเลือก",
+	Callback = function(Value)
+		print("เลือก:", Value)
+	end,
+})
+
+--==================================================
+-- Keybind
+--==================================================
+LeftGroupBox:AddLabel("ตั้งค่าปุ่มลัด")
+	:AddKeyPicker("KeyPicker", {
+		Default = "MB2",
+		Mode = "Toggle",
+		Text = "ปุ่มลัดตัวอย่าง",
+		Callback = function(Value)
+			print("กดปุ่มลัด:", Value)
+		end,
+	})
+
+--==================================================
+-- ระบบ Key
+--==================================================
+Tabs.Key:AddLabel({
+	Text = "Key: Banana",
+	DoesWrap = true,
+	Size = 16,
+})
+
+Tabs.Key:AddKeyBox("Banana", function(Success, ReceivedKey)
+	print("รับคีย์:", ReceivedKey, "สำเร็จ:", Success)
+end)
+
+--==================================================
+-- UI Settings
+--==================================================
+local MenuGroup = Tabs["UI Settings"]:AddLeftGroupbox("Menu", "wrench")
+
+MenuGroup:AddToggle("OpenKeybindMenu", {
+	Default = Library.KeybindFrame.Visible,
+	Text = "เปิดเมนู Keybind",
+	Callback = function(Value)
+		Library.KeybindFrame.Visible = Value
+	end,
+})
+
+MenuGroup:AddButton("Unload", function()
+	Library:Unload()
+end)
+
+--==================================================
+-- เชื่อม Theme และ Save Manager
+--==================================================
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({"MenuKeybind"})
+
+ThemeManager:SetFolder("MyScriptHub")
+SaveManager:SetFolder("MyScriptHub/GameConfig")
+
+SaveManager:BuildConfigSection(Tabs["UI Settings"])
+ThemeManager:ApplyToTab(Tabs["UI Settings"])
+
+-- โหลด config อัตโนมัติ
+SaveManager:LoadAutoloadConfig()
